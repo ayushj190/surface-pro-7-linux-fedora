@@ -59,6 +59,13 @@ if $DO_SYSTEM; then
     run sudo install -Dm644 "$REPO_ROOT/system/systemd/surface-touch-keepalive.service" /etc/systemd/system/surface-touch-keepalive.service
     run sudo install -Dm755 "$REPO_ROOT/system/systemd-sleep/99-iptsd-cleanup" /usr/lib/systemd/system-sleep/99-iptsd-cleanup
     run sudo install -Dm644 "$REPO_ROOT/system/chrony/10-makestep.conf" /etc/chrony.d/10-makestep.conf
+    if $DRY_RUN; then
+        echo "[dry-run] Ensure /etc/chrony.conf uses makestep 1.0 -1, maxslewrate 500, and confdir /etc/chrony.d"
+    else
+        sudo sed -i 's/^makestep .*/makestep 1.0 -1/' /etc/chrony.conf
+        grep -q '^maxslewrate ' /etc/chrony.conf || echo 'maxslewrate 500' | sudo tee -a /etc/chrony.conf >/dev/null
+        grep -q '^confdir /etc/chrony.d' /etc/chrony.conf || echo 'confdir /etc/chrony.d' | sudo tee -a /etc/chrony.conf >/dev/null
+    fi
     run sudo install -Dm644 "$REPO_ROOT/system/modprobe/snd-hda-powersave.conf" /etc/modprobe.d/snd-hda-powersave.conf
     run sudo install -Dm644 "$REPO_ROOT/system/tuned/surface-balanced/tuned.conf" /etc/tuned/profiles/surface-balanced/tuned.conf
     run sudo udevadm control --reload-rules
