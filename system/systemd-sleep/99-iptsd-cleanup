@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Clean up stale iptsd@ units after resume so duplicate virtual touchscreens don't linger
+if [ "$1" = "post" ]; then
+    sleep 1
+    for unit in $(systemctl list-units --no-legend --plain 'iptsd@*.service' | awk '{print $1}'); do
+        dev_esc="${unit#iptsd@}"
+        dev_esc="${dev_esc%.service}"
+        dev_name=$(systemd-escape -u "$dev_esc")
+        hid_base=$(basename "$dev_name")
+        if [ ! -e "/sys/class/hidraw/$hid_base/device/uevent" ] || ! grep -q "IPTS" "/sys/class/hidraw/$hid_base/device/uevent" 2>/dev/null; then
+            systemctl stop "$unit" || true
+        fi
+    done
+    # Also re-apply fanless RAPL cap after resume
+    systemctl restart surface-rapl-cap.service || true
+fi

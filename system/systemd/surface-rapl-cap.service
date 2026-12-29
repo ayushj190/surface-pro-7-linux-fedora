@@ -1,0 +1,11 @@
+[Unit]
+Description=Cap Intel RAPL PL1/PL2 for fanless Surface Pro 7
+After=multi-user.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/bash -c "echo 12000000 > /sys/class/powercap/intel-rapl:0/constraint_0_power_limit_uw; echo 20000000 > /sys/class/powercap/intel-rapl:0/constraint_1_power_limit_uw"
+
+[Install]
+WantedBy=multi-user.target
