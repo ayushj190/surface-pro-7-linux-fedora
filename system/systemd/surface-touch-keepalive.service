@@ -1,0 +1,12 @@
+[Unit]
+Description=Keep WL_SEAT_CAPABILITY_TOUCH alive across iptsd suspend/resume
+After=systemd-udevd.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/bin/surface-touch-keepalive.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
